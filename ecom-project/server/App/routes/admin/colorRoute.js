@@ -10,11 +10,11 @@ colorRoute.post("/create",colorController.create)
 
 colorRoute.get("/view",colorController.view)
 //http://localhost:8000/api/admin/color/delete
-colorRoute.delete("/delete",colorController.delete)
+colorRoute.delete("/delete/:id",colorController.delete)
 
 
 //http://localhost:8000/api/admin/color/update
 
-colorRoute.put("/update",colorController.update)
+colorRoute.put("/update/:id",colorController.update)
 
 module.exports=colorRoute 
