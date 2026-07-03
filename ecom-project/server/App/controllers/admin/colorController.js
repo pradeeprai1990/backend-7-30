@@ -12,7 +12,7 @@ let colorController = {
     try {
       let checkSameColor = await colorModel.findOne({ name });
       if (checkSameColor) {
-        res.status(409).json({
+        res.status(200).json({
           status: 0,
           message: "Color Error",
           error: {
@@ -81,7 +81,7 @@ let colorController = {
       code,
       order,
     };
-  
+
     let updateRes = await colorModel.updateOne(
       { _id: id },
       {
@@ -96,6 +96,45 @@ let colorController = {
     };
 
     res.send(obj);
+  },
+
+  multiDelete: async (req, res) => {
+    let { ids } = req.body;
+
+    let delRes = await colorModel.deleteMany({ _id: ids });
+    let obj = {
+      status: true,
+      message: "Color Delete",
+      delRes,
+    };
+
+    res.send(obj);
+  },
+  changeStatus: async (req, res) => {
+    let { ids } = req.body;
+
+    for (let v of ids) {
+      let oldStatusObj = await colorModel.findOne({ _id: v }).select("status");
+
+      let { status } = oldStatusObj;
+
+      await colorModel.updateOne(
+        {
+          _id: v,
+        },
+        {
+          $set: {
+            status: !status,
+          },
+        },
+      );
+    }
+
+    let obj = {
+      status: true,
+      message: "Color Status Updated",
+    };
+    res.send(obj)
   },
 };
 

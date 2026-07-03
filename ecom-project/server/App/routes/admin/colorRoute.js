@@ -12,6 +12,10 @@ colorRoute.get("/view",colorController.view)
 //http://localhost:8000/api/admin/color/delete
 colorRoute.delete("/delete/:id",colorController.delete)
 
+colorRoute.post('/multidelete',colorController.multiDelete)
+
+colorRoute.post('/changestatus',colorController.changeStatus)
+
 
 //http://localhost:8000/api/admin/color/update
 
