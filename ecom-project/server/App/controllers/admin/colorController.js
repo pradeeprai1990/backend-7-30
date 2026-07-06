@@ -49,7 +49,71 @@ let colorController = {
     }
   },
   view: async (req, res) => {
-    let data = await colorModel.find();
+
+
+    
+
+    const orCondition = [];
+
+    if(req.query.name){
+      orCondition.push({name: new RegExp(req.query.name,"i") })
+    }
+    //[ {name:"red"} ]
+
+    if(req.query.code){
+      orCondition.push({code:req.query.code})
+    }
+     //[ {name:"red"},{"code":"#cccc"} ]
+
+     //[]
+    let filter={}
+    if(orCondition.length>=1){
+       filter.$or=orCondition
+    }
+    // {$or:[{name:"red"}]}
+
+    //[ {code:"#cccc"}]
+
+    console.log(filter);
+    
+   
+
+    //{name:"red"}
+    //{order:{$gt:6}}
+    // {
+    //   $or:[{ name:"red" },{ order:{ $gt:6 } }]
+    // }
+    //.sort({order:"desc"});
+    // { and
+    //   "name":"red","order":1
+    // }
+    // {
+    //   $and:[
+    //     {name:"red"},
+    //     {order:1}
+    //   ],
+     
+    //  }
+
+    // {
+    //   $and:[
+    //     {
+    //       "order":{ $gt:2 }
+    //     },
+    //     {
+    //       $or:[
+    //         {
+    //           name:"purple"
+    //         },
+    //         {
+    //           name:"yellow"
+    //         }
+    //       ]
+    //     }
+    //   ]
+    // }
+
+    let data = await colorModel.find(filter)
     let obj = {
       status: true,
       data,
@@ -136,6 +200,19 @@ let colorController = {
     };
     res.send(obj)
   },
+  details:async (req,res)=>{
+    let {id}=req.params
+    let data = await colorModel.findOne({_id:id});
+    let obj = {
+      status: true,
+      data,
+      message: "Color View",
+    };
+
+    res.send(obj);
+  }
+
+
 };
 
 module.exports = colorController;
