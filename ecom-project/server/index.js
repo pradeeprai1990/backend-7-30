@@ -10,6 +10,8 @@ App.use(express.json())
 App.use("/api/admin",adminRoutes)
 //http://localhost:8000/api/admin
 
+App.use("/uploads/category",express.static("uploads/category"))
+App.use("/uploads/slider",express.static("uploads/slider"))
 App.listen(process.env.PORT,async ()=>{
     await dbConnection()
 })
