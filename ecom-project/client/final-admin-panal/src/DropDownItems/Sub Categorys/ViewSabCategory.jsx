@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import axios from 'axios';
+import React, { useEffect, useState } from 'react';
 import { IoFilter, IoPencil, IoSearch } from 'react-icons/io5';
 
 function SubCategoryTable() {
@@ -17,6 +18,31 @@ function SubCategoryTable() {
       .toLowerCase()
       .includes(searchTerm.toLowerCase())
   );
+
+
+  let [ids, setIds] = useState([]);
+  let [data, setData] = useState([]);
+  let apiBaseUrl = import.meta.env.VITE_APIBASEURL;
+  let [path, setPath] = useState("");
+  let getsubCatgory = () => {
+    axios
+      .get(`${apiBaseUrl}subcategory/view`)
+      .then((res) => res.data)
+      .then((finalRes) => {
+        if (finalRes.status) {
+          setData(finalRes.data);
+          setPath(finalRes.path) //http://localhost:8000/uploads/category/
+        }
+      });
+  };
+
+  useEffect(() => {
+    getsubCatgory();
+  }, []);
+
+
+
+
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
@@ -84,21 +110,21 @@ function SubCategoryTable() {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {filteredSubCategories.map((subCategory) => (
-              <tr key={subCategory.id}>
+            {data.map((subCategory) => (
+              <tr key={subCategory._id}>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <input type="checkbox" className="form-checkbox h-4 w-4 text-blue-600 rounded" />
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                  {subCategory.parentCategoryName}
+                  {subCategory.parent.name}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                  {subCategory.subCategoryName}
+                  {subCategory.name}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <img
-                    src={subCategory.imageUrl}
-                    alt={`${subCategory.subCategoryName} image`}
+                    src={path+subCategory.image}
+                    alt={`${subCategory.name} image`}
                     className="h-10 w-10 rounded-full object-cover"
                   />
                 </td>
@@ -108,7 +134,7 @@ function SubCategoryTable() {
                 <td className="px-6 py-4 whitespace-nowrap">
                   <span
                     className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      subCategory.status === 'Active'
+                      subCategory.status === true
                         ? 'bg-green-100 text-green-800'
                         : 'bg-red-100 text-red-800'
                     }`}
