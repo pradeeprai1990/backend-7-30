@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import axios from 'axios';
+import React, { useState, useRef, useEffect } from 'react';
 
 function AddSubCategoryForm() {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -61,13 +62,60 @@ function AddSubCategoryForm() {
     alert('Sub Category Added (Check console for details)');
   };
 
+  let apiBaseUrl = import.meta.env.VITE_APIBASEURL;
+
+
+   let [parent,setParent]=useState([])
+      let [subCategoryData,setSubCategoryData]=useState([])
+
+
+   let getParentCategory=()=>{
+    axios.get(`${apiBaseUrl}subsubcategory/parent`)
+    .then((res)=>res.data)
+    .then((finalRes)=>{
+      setParent(finalRes.data); // [{…}, {…}, {…}, {…}, {…}]
+      
+    })
+  }
+
+  let getSubCategory=(parentId)=>{
+    axios.get(`${apiBaseUrl}subsubcategory/subcategory/${parentId}`)
+    .then((res)=>res.data)
+    .then((finalRes)=>{
+      setSubCategoryData(finalRes.data) // [{},{}]
+    })
+
+  }
+
+  let savesubsubCategory=(e)=>{
+    e.preventDefault()
+    let formData=new FormData(e.target)
+    axios.post(`${apiBaseUrl}subsubcategory/create`,formData)
+    .then((res)=>res.data)
+    .then((finalRes)=>{
+      if(finalRes.status){
+        alert(finalRes.message)
+      }
+      else{
+        alert(finalRes.message)
+      }
+    })
+
+  }
+
+  useEffect(()=>{
+    getParentCategory()
+  },[])
+
+
+
   return (
     <div className="bg-white p-6 rounded-lg shadow-md max-w-4xl mx-auto my-8">
       <div className="mb-6 pb-4 border-b border-gray-200">
         <h2 className="text-2xl font-semibold text-gray-800">Add Sub Category</h2>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={savesubsubCategory}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="flex flex-col space-y-4">
             <label className="text-gray-700 font-medium">Category Image</label>
@@ -80,6 +128,7 @@ function AddSubCategoryForm() {
             >
               <input
                 type="file"
+                name="image"
                 ref={fileInputRef}
                 className="hidden"
                 accept="image/*"
@@ -101,15 +150,28 @@ function AddSubCategoryForm() {
           <div className="flex flex-col space-y-4">
             <div>
               <label className="text-gray-700 font-medium block mb-1">Parent Category</label>
-              <select
+               <select
+                name="parent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 value={parentCategory}
-                onChange={(e) => setParentCategory(e.target.value)}
-                className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => {
+                  setParentCategory(e.target.value)
+
+                  getSubCategory(e.target.value)
+
+                }}
               >
                 <option value="">Select Category</option>
-                <option value="electronics">Electronics</option>
-                <option value="clothing">Clothing</option>
-                <option value="homegoods">Home Goods</option>
+                {/* Dummy options - replace with dynamic data */}
+                {
+                  parent.map((obj,index)=>{
+                    return(
+                       <option value={obj._id}>{obj.name}</option>
+                    )
+                  })
+                }
+               
+                
               </select>
             </div>
 
@@ -117,13 +179,19 @@ function AddSubCategoryForm() {
               <label className="text-gray-700 font-medium block mb-1">Sub Category</label>
               <select
                 value={subCategory}
+                name='subCategory'
+              
                 onChange={(e) => setSubCategory(e.target.value)}
                 className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Select Sub Category</option>
-                <option value="men">Men</option>
-                <option value="women">Women</option>
-                <option value="kids">Kids</option>
+                {
+                  subCategoryData.map((obj,index)=>{
+                    return(
+                       <option value={obj._id}>{obj.name}</option>
+                    )
+                  })
+                }
               </select>
             </div>
 
@@ -132,6 +200,7 @@ function AddSubCategoryForm() {
               <input
                 type="text"
                 value={categoryName}
+                name='name'
                 onChange={(e) => setCategoryName(e.target.value)}
                 placeholder="Category Name"
                 className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -145,6 +214,7 @@ function AddSubCategoryForm() {
                 value={order}
                 onChange={(e) => setOrder(e.target.value)}
                 placeholder="Order"
+                name='order'
                 className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>

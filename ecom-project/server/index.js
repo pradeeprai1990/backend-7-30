@@ -12,6 +12,7 @@ App.use("/api/admin",adminRoutes)
 
 App.use("/uploads/category",express.static("uploads/category"))
 App.use("/uploads/subcategory",express.static("uploads/subcategory"))
+App.use("/uploads/subsubcategory",express.static("uploads/subsubcategory"))
 App.use("/uploads/slider",express.static("uploads/slider"))
 App.listen(process.env.PORT,async ()=>{
     await dbConnection()
