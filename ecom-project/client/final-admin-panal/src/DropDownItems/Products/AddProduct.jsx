@@ -148,6 +148,20 @@ function AddProductForm() {
     getMaterials();
   }, []);
 
+
+  let saveProduct=(event)=>{
+     event.preventDefault()
+     let formData=new FormData(event.target)
+     axios.post(`${apiBaseUrl}product/create`,formData)
+     .then((res)=>res.data)
+     .then((finalRes)=>{
+      console.log(finalRes);
+      
+     })
+  }
+
+
+
   // Helper for generic drag-drop section
   const DragDropArea = ({
     label,
@@ -156,6 +170,7 @@ function AddProductForm() {
     inputRef,
     isMultiple = false,
     files = [],
+    name
   }) => (
     <div className="flex flex-col space-y-2">
       <label className="text-gray-700 font-medium">{label}</label>
@@ -169,16 +184,10 @@ function AddProductForm() {
         <input
           type="file"
           ref={inputRef}
-          name={
-            label === "Product Image"
-              ? "productImage"
-              : label === "Bulk Image"
-                ? "bulkImage"
-                : "galleryImages[]"
-          }
+          name={name}
           className="hidden"
           accept="image/*"
-          multiple={isMultiple}
+      
           onChange={(e) => handleFileChange(e, setter, isMultiple)}
         />
         {isMultiple && files.length > 0 ? (
@@ -232,25 +241,34 @@ function AddProductForm() {
       {/* IMPORTANT: action, method and encType provided for backend/native submit support.
           If you rely on JavaScript fetch, fetch will use the same endpoint (event.target.action). */}
       <form
-        onSubmit={handleSubmit}
-        action="/api/products"
-        method="POST"
-        encType="multipart/form-data"
+        onSubmit={saveProduct}
+        
       >
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Image Uploads */}
           <div className="col-span-1 flex flex-col space-y-6">
-            <DragDropArea
+
+            <input type="file" name="image" />
+
+
+             <input type="file" name="backImage" />
+
+
+              <input type="file" multiple name="gallery" />
+
+            {/* <DragDropArea
               label="Product Image"
               file={productImage}
               setter={setProductImage}
               inputRef={productImageRef}
+              name="image"
             />
             <DragDropArea
               label="Bulk Image"
               file={bulkImage}
               setter={setBulkImage}
               inputRef={bulkImageRef}
+              name="backImage"
             />
             <DragDropArea
               label="Gallery Image"
@@ -258,7 +276,8 @@ function AddProductForm() {
               setter={setGalleryImages}
               inputRef={galleryImagesRef}
               isMultiple={true}
-            />
+              name="gallery"
+            /> */}
           </div>
 
           {/* Right Columns: Form Fields */}
@@ -274,7 +293,7 @@ function AddProductForm() {
               <input
                 type="text"
                 id="productName"
-                name="productName"
+                name="name"
                 placeholder="Product Name"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 value={productName}
@@ -292,7 +311,7 @@ function AddProductForm() {
               </label>
               <select
                 id="parentCategory"
-                name="parentCategory"
+                name="parent"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 value={parentCategory}
                 onChange={(e) => {
@@ -342,7 +361,7 @@ function AddProductForm() {
               </label>
               <select
                 id="subCategory"
-                name="subCategory"
+                name="subsubCategory"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               >
                 <option value="">Select Sub Category</option>
@@ -362,7 +381,7 @@ function AddProductForm() {
               </label>
               <select
                 id="material"
-                name="material"
+                name="material[]"
                 multiple
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 
@@ -385,7 +404,7 @@ function AddProductForm() {
               </label>
               <select
                 id="color"
-                name="color"
+                name="colors[]"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 multiple
               >
@@ -412,8 +431,9 @@ function AddProductForm() {
                 onChange={(e) => setProductType(e.target.value)}
               >
                 <option value="">Nothing Selected</option>
-                <option value="electronic">Electronic</option>
-                <option value="apparel">Apparel</option>
+                <option value="Featured">Featured</option>
+                <option value="New Arrivals">New Arrivals</option>
+                <option value="On Sale">On Sale</option>
               </select>
             </div>
 
@@ -427,14 +447,14 @@ function AddProductForm() {
               </label>
               <select
                 id="isBestSelling"
-                name="isBestSelling"
+                name="bestSelling"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 value={isBestSelling}
                 onChange={(e) => setIsBestSelling(e.target.value)}
               >
                 <option value="">Nothing Selected</option>
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
               </select>
             </div>
 
@@ -448,14 +468,14 @@ function AddProductForm() {
               </label>
               <select
                 id="isUpSell"
-                name="isUpSell"
+                name="upSell"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 value={isUpSell}
                 onChange={(e) => setIsUpSell(e.target.value)}
               >
                 <option value="">Nothing Selected</option>
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
               </select>
             </div>
 
@@ -469,8 +489,8 @@ function AddProductForm() {
               </label>
               <input
                 type="number"
-                id="actualPrice"
-                name="actualPrice"
+                id="price"
+                name="price"
                 placeholder="Actual Price"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 value={actualPrice}
@@ -508,7 +528,7 @@ function AddProductForm() {
               <input
                 type="number"
                 id="totalInStocks"
-                name="totalInStocks"
+                name="stock"
                 placeholder="Total In Stocks"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 value={totalInStocks}

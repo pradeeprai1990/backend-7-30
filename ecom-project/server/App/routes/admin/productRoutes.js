@@ -40,7 +40,10 @@ let storage =multer.diskStorage(
     productController.create)
 
 
+ productRoute.get('/view',productController.view)
+  productRoute.get('/details/:id',productController.details)
 
+  
  productRoute.get('/parent',productController.parent)
  productRoute.get('/subcategory/:parentId',productController.subCategory)
  productRoute.get('/subsubcategory/:parentId',productController.subSubCategory)

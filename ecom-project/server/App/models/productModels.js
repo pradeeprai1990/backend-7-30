@@ -69,3 +69,5 @@ let productSchema = mongoose.Schema({
     required: [true, "Please Fill Product Order"],
   },
 });
+let productModel=mongoose.model("product",productSchema)
+module.exports=productModel

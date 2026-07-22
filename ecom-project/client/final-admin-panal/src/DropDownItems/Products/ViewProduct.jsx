@@ -1,5 +1,7 @@
-import React from 'react';
+import axios from 'axios';
+import React, { useEffect, useState } from 'react';
 import { IoTrash, IoPencil } from 'react-icons/io5'; // Using Io5 for trash and pencil icons
+import { Link } from 'react-router';
 
 function ProductItemsTable() {
   // Dummy data for demonstration, matching the structure in the screenshot
@@ -43,6 +45,27 @@ function ProductItemsTable() {
     // Add more dummy product data as needed
   ];
 
+ let [ids, setIds] = useState([]);
+  let [data, setData] = useState([]);
+  let apiBaseUrl = import.meta.env.VITE_APIBASEURL;
+  let [path, setPath] = useState("");
+  let getProducts = () => {
+    axios
+      .get(`${apiBaseUrl}product/view`)
+      .then((res) => res.data)
+      .then((finalRes) => {
+        if (finalRes.status) {
+          setData(finalRes.data);
+          setPath(finalRes.path) //http://localhost:8000/uploads/category/
+        }
+      });
+  };
+
+  useEffect(() => {
+    getProducts();
+  }, []);
+
+
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
       {/* Header Section */}
@@ -68,11 +91,12 @@ function ProductItemsTable() {
                 Product Name
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Description
+                 Parent Category
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Short Description
+                Description
               </th>
+              
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Thumbnails
               </th>
@@ -86,31 +110,36 @@ function ProductItemsTable() {
           </thead>
           {/* Table Body */}
           <tbody className="bg-white divide-y divide-gray-200">
-            {products.map((product) => (
-              <tr key={product.id}>
+            {data.map((product,index) => (
+              <tr key={product._id}>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <input type="checkbox" className="form-checkbox h-4 w-4 text-blue-600 rounded" />
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {product.sNo}
+                  {index+1}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {product.productName}
+                  {product.name}
+                </td>
+                <td className="px-6 py-4 max-w-xs text-sm text-gray-500">
+                  <p className="line-clamp-2">{product.parent.name}</p> {/* Truncate text */}
+                   <Link to={`/product-details/${product._id}`}>
+                    <button className='p-2 bg-green-600'>Details</button>
+                   </Link>
+                   
                 </td>
                 <td className="px-6 py-4 max-w-xs text-sm text-gray-500">
                   <p className="line-clamp-2">{product.description}</p> {/* Truncate text */}
-                  <a href="#" className="text-blue-600 hover:underline">Read More</a>
+                 
                 </td>
-                <td className="px-6 py-4 max-w-xs text-sm text-gray-500">
-                  <p className="line-clamp-2">{product.shortDescription}</p> {/* Truncate text */}
-                  <a href="#" className="text-blue-600 hover:underline">Read More</a>
-                </td>
+                
                 <td className="px-6 py-4 whitespace-nowrap">
                   <img
-                    src={product.thumbnailUrl}
+                    src={path+product.image}
                     alt={`${product.productName} thumbnail`}
                     className="h-16 w-16 object-cover rounded-md"
                   />
+                 
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div className="flex items-center space-x-2">
