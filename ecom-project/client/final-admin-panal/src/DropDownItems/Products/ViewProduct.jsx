@@ -146,9 +146,11 @@ function ProductItemsTable() {
                     <button className="text-red-600 hover:text-red-900 transition-colors duration-200">
                       <IoTrash className="text-lg" />
                     </button>
-                    <button className="text-yellow-600 hover:text-yellow-900 transition-colors duration-200">
-                      <IoPencil className="text-lg" />
-                    </button>
+                    <Link to={`/edit-product/${product._id}`}>
+                      <button className="text-yellow-600 hover:text-yellow-900 transition-colors duration-200">
+                        <IoPencil className="text-lg" />
+                      </button>
+                    </Link>
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">

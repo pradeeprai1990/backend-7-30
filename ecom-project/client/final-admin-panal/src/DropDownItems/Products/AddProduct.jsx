@@ -1,87 +1,95 @@
 import axios from "axios";
 import React, { useState, useRef, useEffect } from "react";
+import { useParams } from "react-router";
 
 function AddProductForm() {
   // State for image uploads
-  const [productImage, setProductImage] = useState(null);
-  const [bulkImage, setBulkImage] = useState(null);
-  const [galleryImages, setGalleryImages] = useState([]); // Array for multiple gallery images
+  // const [productImage, setProductImage] = useState(null);
+  // const [bulkImage, setBulkImage] = useState(null);
+  // const [galleryImages, setGalleryImages] = useState([]); // Array for multiple gallery images
 
-  const productImageRef = useRef(null);
-  const bulkImageRef = useRef(null);
-  const galleryImagesRef = useRef(null);
+  // const productImageRef = useRef(null);
+  // const bulkImageRef = useRef(null);
+  // const galleryImagesRef = useRef(null);
 
   // State for form fields
-  const [productName, setProductName] = useState("");
-  const [parentCategory, setParentCategory] = useState("");
-  const [subCategory, setSubCategory] = useState("");
-  const [material, setMaterial] = useState("");
-  const [color, setColor] = useState("");
-  const [productType, setProductType] = useState("");
-  const [isBestSelling, setIsBestSelling] = useState("");
-  const [isUpSell, setIsUpSell] = useState("");
-  const [actualPrice, setActualPrice] = useState("");
-  const [salePrice, setSalePrice] = useState("");
-  const [totalInStocks, setTotalInStocks] = useState("");
-  const [order, setOrder] = useState("");
-  const [description, setDescription] = useState("");
+  // const [productName, setProductName] = useState("");
+  // const [parentCategory, setParentCategory] = useState("");
+  // const [subCategory, setSubCategory] = useState("");
+  // const [material, setMaterial] = useState("");
+  // const [color, setColor] = useState("");
+  // const [productType, setProductType] = useState("");
+  // const [isBestSelling, setIsBestSelling] = useState("");
+  // const [isUpSell, setIsUpSell] = useState("");
+  // const [actualPrice, setActualPrice] = useState("");
+  // const [salePrice, setSalePrice] = useState("");
+  // const [totalInStocks, setTotalInStocks] = useState("");
+  // const [order, setOrder] = useState("");
+  // const [description, setDescription] = useState("");
 
   // --- Generic Drag and Drop / File Input Handlers ---
-  const handleDragOver = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    event.currentTarget.classList.add("border-blue-500", "bg-blue-50");
-  };
+  // const handleDragOver = (event) => {
+  //   event.preventDefault();
+  //   event.stopPropagation();
+  //   event.currentTarget.classList.add("border-blue-500", "bg-blue-50");
+  // };
 
-  const handleDragLeave = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    event.currentTarget.classList.remove("border-blue-500", "bg-blue-50");
-  };
+  // const handleDragLeave = (event) => {
+  //   event.preventDefault();
+  //   event.stopPropagation();
+  //   event.currentTarget.classList.remove("border-blue-500", "bg-blue-50");
+  // };
 
-  const handleDrop = (event, setter, isMultiple = false) => {
-    event.preventDefault();
-    event.stopPropagation();
-    event.currentTarget.classList.remove("border-blue-500", "bg-blue-50");
+  // const handleDrop = (event, setter, isMultiple = false) => {
+  //   event.preventDefault();
+  //   event.stopPropagation();
+  //   event.currentTarget.classList.remove("border-blue-500", "bg-blue-50");
 
-    const files = event.dataTransfer.files;
-    if (files && files.length > 0) {
-      if (isMultiple) {
-        const imageFiles = Array.from(files).filter((file) =>
-          file.type.startsWith("image/"),
-        );
-        setter((prev) => [...prev, ...imageFiles]);
-      } else {
-        if (files[0].type.startsWith("image/")) {
-          setter(files[0]);
-        } else {
-          alert("Please upload an image file (e.g., .jpg, .png, .gif).");
-        }
-      }
-    }
-  };
+  //   const files = event.dataTransfer.files;
+  //   if (files && files.length > 0) {
+  //     if (isMultiple) {
+  //       const imageFiles = Array.from(files).filter((file) =>
+  //         file.type.startsWith("image/"),
+  //       );
+  //       setter((prev) => [...prev, ...imageFiles]);
+  //     } else {
+  //       if (files[0].type.startsWith("image/")) {
+  //         setter(files[0]);
+  //       } else {
+  //         alert("Please upload an image file (e.g., .jpg, .png, .gif).");
+  //       }
+  //     }
+  //   }
+  // };
 
-  const handleFileChange = (event, setter, isMultiple = false) => {
-    const files = event.target.files;
-    if (files && files.length > 0) {
-      if (isMultiple) {
-        const imageFiles = Array.from(files).filter((file) =>
-          file.type.startsWith("image/"),
-        );
-        setter((prev) => [...prev, ...imageFiles]);
-      } else {
-        if (files[0].type.startsWith("image/")) {
-          setter(files[0]);
-        } else {
-          alert("Please upload an image file (e.g., .jpg, .png, .gif).");
-        }
-      }
-    }
-  };
+  // const handleFileChange = (event, setter, isMultiple = false) => {
+  //   const files = event.target.files;
+  //   if (files && files.length > 0) {
+  //     if (isMultiple) {
+  //       const imageFiles = Array.from(files).filter((file) =>
+  //         file.type.startsWith("image/"),
+  //       );
+  //       setter((prev) => [...prev, ...imageFiles]);
+  //     } else {
+  //       if (files[0].type.startsWith("image/")) {
+  //         setter(files[0]);
+  //       } else {
+  //         alert("Please upload an image file (e.g., .jpg, .png, .gif).");
+  //       }
+  //     }
+  //   }
+  // };
 
-  const getPreviewUrl = (file) => (file ? URL.createObjectURL(file) : null);
+  // const getPreviewUrl = (file) => (file ? URL.createObjectURL(file) : null);
 
   // --- Form Submission ---
+ let defPreviewImage='https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/No_Preview_image_2.png/1280px-No_Preview_image_2.png?_=20200726064257'
+  let [previewImage,setPreviewImage]=useState(defPreviewImage)
+  let [previewBack,setPreviewBackImage]=useState(defPreviewImage)
+  let [galleryPreview,setGalleryPreview]=useState([defPreviewImage])
+
+
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -148,19 +156,57 @@ function AddProductForm() {
     getMaterials();
   }, []);
 
+  let saveProduct = (event) => {
+    event.preventDefault();
+    let formData = new FormData(event.target);
+    axios
+      .post(`${apiBaseUrl}product/create`, formData)
+      .then((res) => res.data)
+      .then((finalRes) => {
+        console.log(finalRes);
+      });
+  };
 
-  let saveProduct=(event)=>{
-     event.preventDefault()
-     let formData=new FormData(event.target)
-     axios.post(`${apiBaseUrl}product/create`,formData)
-     .then((res)=>res.data)
-     .then((finalRes)=>{
-      console.log(finalRes);
-      
-     })
-  }
+  let [data, setData] = useState([]);
+  let [gallery, setGallery] = useState([]);
+  let [path, setPath] = useState("");
+   let { id } = useParams();
 
+  useEffect(() => {
+    if (id) {
+      axios
+        .get(`${apiBaseUrl}product/details/${id}`)
+        .then((res) => res.data)
+        .then((finalRes) => {
+          if (finalRes.status) {
+            setData(finalRes.data);
+            setGallery(finalRes.data.gallery);
+            setPath(finalRes.path); //http://localhost:8000/uploads/category/
 
+            getSubCategory(finalRes.data.parent._id)
+
+            getsubSubCategory(finalRes.data.subCategory._id)
+
+            setPreviewImage(finalRes.path+finalRes.data.image)
+            setPreviewBackImage(finalRes.path+finalRes.data.backImage)
+
+           let finalGalArray=  finalRes.data.gallery.map((imageName)=>finalRes.path+imageName)
+
+            setGalleryPreview(finalGalArray)
+
+          }
+        });
+    }
+    else{
+      setData(null)
+      setGallery([])
+       setPath('');
+       setPreviewImage(defPreviewImage)
+       setPreviewBackImage(defPreviewImage)
+       setGalleryPreview([defPreviewImage])
+
+    }
+  }, [id]);
 
   // Helper for generic drag-drop section
   const DragDropArea = ({
@@ -170,7 +216,7 @@ function AddProductForm() {
     inputRef,
     isMultiple = false,
     files = [],
-    name
+    name,
   }) => (
     <div className="flex flex-col space-y-2">
       <label className="text-gray-700 font-medium">{label}</label>
@@ -187,7 +233,6 @@ function AddProductForm() {
           name={name}
           className="hidden"
           accept="image/*"
-      
           onChange={(e) => handleFileChange(e, setter, isMultiple)}
         />
         {isMultiple && files.length > 0 ? (
@@ -240,21 +285,76 @@ function AddProductForm() {
 
       {/* IMPORTANT: action, method and encType provided for backend/native submit support.
           If you rely on JavaScript fetch, fetch will use the same endpoint (event.target.action). */}
-      <form
-        onSubmit={saveProduct}
-        
-      >
+      <form onSubmit={saveProduct}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Image Uploads */}
           <div className="col-span-1 flex flex-col space-y-6">
+            Front Image
+            <div>
+              <img src={previewImage} width={100} alt="" />
+            </div>
 
-            <input type="file" name="image" />
+            <input 
+            onChange={(event)=>{
+             setPreviewImage(URL.createObjectURL(event.target.files[0]))
+              
+            }}
+            type="file" name="image" />
+
+             Front Image
+            <div>
+              <img src={previewBack} width={100} alt="" />
+            </div>
+
+            <input
+              onChange={(event)=>{
+             setPreviewBackImage(URL.createObjectURL(event.target.files[0]))
+              
+            }}
+            
+            type="file" name="backImage" />
+
+             <div>
+             {
+              galleryPreview.map((path)=>{
+                return(
+                 
+                  <img src={path} width={100} alt="" />
+               
+                )
+              })
+             }
+              
+            </div>
 
 
-             <input type="file" name="backImage" />
+            <input type="file" onChange={(event)=>{
 
+              console.log(event.target.files);
+                  let myArray=[]
+              for(let key in event.target.files){
 
-              <input type="file" multiple name="gallery" />
+              
+                if(key!="length" && key!="item"){
+                    myArray.push(URL.createObjectURL(event.target.files[key]))
+                }
+                
+             
+                
+                
+                // let path=URL.createObjectURL(event.target.files[key])
+                // console.log(path);
+                
+                // 
+                 
+                  
+              }
+
+              setGalleryPreview(myArray);
+              
+            }}  multiple name="gallery" />
+
+            
 
             {/* <DragDropArea
               label="Product Image"
@@ -294,14 +394,15 @@ function AddProductForm() {
                 type="text"
                 id="productName"
                 name="name"
+                defaultValue={data?.name}
                 placeholder="Product Name"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
+              
               />
             </div>
 
             {/* Select Parent Category */}
+           
             <div>
               <label
                 htmlFor="parentCategory"
@@ -313,16 +414,14 @@ function AddProductForm() {
                 id="parentCategory"
                 name="parent"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={parentCategory}
+               
                 onChange={(e) => {
-                  setParentCategory(e.target.value);
-
                   getSubCategory(e.target.value);
                 }}
               >
                 <option value="">Nothing Selected</option>
                 {parent.map((obj, index) => {
-                  return <option value={obj._id}>{obj.name}</option>;
+                  return <option selected={data?.parent?._id==obj._id} value={obj._id}>{obj.name}</option>;
                 })}
               </select>
             </div>
@@ -339,15 +438,14 @@ function AddProductForm() {
                 id="subCategory"
                 name="subCategory"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={subCategory}
+              
                 onChange={(e) => {
-                  setSubCategory(e.target.value);
                   getsubSubCategory(e.target.value);
                 }}
               >
                 <option value="">Select Sub Category</option>
                 {subCategoryData.map((obj, index) => {
-                  return <option value={obj._id}>{obj.name}</option>;
+                  return <option selected={data?.subCategory?._id==obj._id} value={obj._id}>{obj.name}</option>;
                 })}
               </select>
             </div>
@@ -366,7 +464,7 @@ function AddProductForm() {
               >
                 <option value="">Select Sub Category</option>
                 {subsubCategoryData.map((obj, index) => {
-                  return <option value={obj._id}>{obj.name}</option>;
+                  return <option selected={data?.subsubCategory?._id} value={obj._id}>{obj.name}</option>;
                 })}
               </select>
             </div>
@@ -384,12 +482,13 @@ function AddProductForm() {
                 name="material[]"
                 multiple
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                
-               
               >
                 <option value="">Nothing Selected</option>
-               {materials.map((obj, index) => {
-                  return <option value={obj._id}>{obj.name}</option>;
+                {materials.map((obj, index) => {
+                  return <option 
+                   selected={data?.material?.find((materialObj)=>materialObj._id==obj._id)}
+                  
+                  value={obj._id}>{obj.name}</option>;
                 })}
               </select>
             </div>
@@ -409,8 +508,11 @@ function AddProductForm() {
                 multiple
               >
                 <option value="">Nothing Selected</option>
-                 {colors.map((obj, index) => {
-                  return <option value={obj._id}>{obj.name}</option>;
+                {colors.map((obj, index) => {
+                  return <option
+                  selected={data?.colors?.find((colorObj)=>colorObj._id==obj._id)}
+                  
+                  value={obj._id}>{obj.name}</option>;
                 })}
               </select>
             </div>
@@ -427,13 +529,12 @@ function AddProductForm() {
                 id="productType"
                 name="productType"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={productType}
-                onChange={(e) => setProductType(e.target.value)}
+               
               >
                 <option value="">Nothing Selected</option>
-                <option value="Featured">Featured</option>
-                <option value="New Arrivals">New Arrivals</option>
-                <option value="On Sale">On Sale</option>
+                <option selected={data?.productType=="Featured"} value="Featured">Featured</option>
+                <option  selected={data?.productType=="New Arrivals"} value="New Arrivals">New Arrivals</option>
+                <option  selected={data?.productType=="On Sale"}  value="On Sale">On Sale</option>
               </select>
             </div>
 
@@ -449,12 +550,11 @@ function AddProductForm() {
                 id="isBestSelling"
                 name="bestSelling"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={isBestSelling}
-                onChange={(e) => setIsBestSelling(e.target.value)}
+              
               >
                 <option value="">Nothing Selected</option>
-                <option value="1">Yes</option>
-                <option value="0">No</option>
+                <option value="1"  selected={data?.bestSelling==true}>Yes</option>
+                <option value="0"  selected={data?.bestSelling==false}>No</option>
               </select>
             </div>
 
@@ -470,12 +570,12 @@ function AddProductForm() {
                 id="isUpSell"
                 name="upSell"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={isUpSell}
-                onChange={(e) => setIsUpSell(e.target.value)}
+                
+               
               >
                 <option value="">Nothing Selected</option>
-                <option value="1">Yes</option>
-                <option value="0">No</option>
+                <option value="1" selected={data?.upSell==true}>Yes</option>
+                <option value="0" selected={data?.upSell==false}>No</option>
               </select>
             </div>
 
@@ -491,10 +591,11 @@ function AddProductForm() {
                 type="number"
                 id="price"
                 name="price"
+                defaultValue={data?.price}
                 placeholder="Actual Price"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={actualPrice}
-                onChange={(e) => setActualPrice(e.target.value)}
+               
+               
               />
             </div>
 
@@ -510,10 +611,11 @@ function AddProductForm() {
                 type="number"
                 id="salePrice"
                 name="salePrice"
+                 defaultValue={data?.salePrice}
                 placeholder="Sale Price"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={salePrice}
-                onChange={(e) => setSalePrice(e.target.value)}
+               
+               
               />
             </div>
 
@@ -529,10 +631,11 @@ function AddProductForm() {
                 type="number"
                 id="totalInStocks"
                 name="stock"
+                 defaultValue={data?.stock}
                 placeholder="Total In Stocks"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={totalInStocks}
-                onChange={(e) => setTotalInStocks(e.target.value)}
+               
+              
               />
             </div>
 
@@ -548,10 +651,10 @@ function AddProductForm() {
                 type="number"
                 id="order"
                 name="order"
+                 defaultValue={data?.order}
                 placeholder="Order"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                value={order}
-                onChange={(e) => setOrder(e.target.value)}
+               
               />
             </div>
           </div>
@@ -567,44 +670,16 @@ function AddProductForm() {
           </label>
           <div className="border border-gray-300 rounded-md overflow-hidden">
             {/* Rich Text Editor Toolbar (Simulated) */}
-            <div className="bg-gray-100 flex items-center p-2 space-x-2 border-b border-gray-300">
-              <span className="text-sm font-semibold text-gray-700">
-                Normal
-              </span>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-200 text-gray-700 font-bold"
-              >
-                B
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-200 text-gray-700 italic"
-              >
-                I
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-200 text-gray-700 underline"
-              >
-                U
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-200 text-gray-700"
-              >
-                %
-              </button>
-            </div>
+         
             {/* Textarea for Description */}
             <textarea
               id="description"
               name="description"
               rows="8"
+                defaultValue={data?.description}
               placeholder="Product Description"
               className="w-full p-3 resize-y focus:outline-none"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+             
             ></textarea>
           </div>
         </div>
