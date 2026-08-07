@@ -149,8 +149,14 @@ let authController = {
     let { email } = req.body;
     let checkEmail = await userModel.findOne({ email });
 
+    const accessToken = jwt.sign(
+      { _id: checkEmail._id },
+      process.env.TOKENKEY,
+      { expiresIn: "15m" },
+    );
+
     if (checkEmail) {
-      const resetUrl = `${process.env.APPURL}/reset-password/${checkEmail._id}`;
+      const resetUrl = `${process.env.APPURL}/reset-password/${accessToken}`;
       const emailHtml = `
         <div style="margin:0;padding:32px 16px;background-color:#f4efe8;font-family:Arial,sans-serif;color:#2f241f;">
           <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(62,39,27,0.12);">
@@ -201,7 +207,6 @@ let authController = {
         html: emailHtml, // HTML body
       });
 
-
       res.send({
         status: 1,
         message: "Reset Password Link Send Your Email Id",
@@ -213,6 +218,41 @@ let authController = {
         message: "Email Id Not Found",
       });
     }
+  },
+  resetPassword: async (req, res) => {
+    let { password } = req.body;
+    let { token } = req.params;
+    try {
+      let { _id } = jwt.verify(token, process.env.TOKENKEY);
+      const hash = bcrypt.hashSync(password, saltRounds);
+
+      let updateRes = await userModel.updateOne(
+        {
+          _id,
+        },
+        {
+          $set: {
+            password: hash,
+          },
+        },
+      );
+
+      const accessToken = jwt.sign({ _id: null }, process.env.TOKENKEY, {
+        expiresIn: "1m",
+      });
+
+      res.send({
+        status: 1,
+        message: "Reset Password",
+        updateRes,
+      });
+    } catch (err) {
+      res.send({
+        status: 0,
+        message: "Reset Password Link Expire",
+      });
+    }
+    // let token = req.headers.authorization.split(" ")[1]; //String
   },
 };
 

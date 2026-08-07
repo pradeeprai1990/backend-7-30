@@ -25,4 +25,6 @@ userRoutes.post(
   authController.updateProfile,
 );
 
+userRoutes.post("/reset-password/:token", authController.resetPassword);
+
 module.exports = { userRoutes };
