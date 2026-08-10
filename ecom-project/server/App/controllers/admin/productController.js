@@ -1,3 +1,4 @@
+const { createSlug } = require("../../config/helper");
 const categoryModel = require("../../models/categoryModels");
 const colorModel = require("../../models/colorModel");
 const materialModel = require("../../models/materialModel");
@@ -20,6 +21,8 @@ let productController = {
     if (req.files.gallery) {
       insertObj["gallery"] = req.files.gallery.map((obj) => obj.filename); //'1784731715077buildings-1.jpg',
     }
+
+     insertObj["slug"]=createSlug(insertObj.name)
 
     try {
       let checkProduct = await productModel.findOne({ name: insertObj.name });

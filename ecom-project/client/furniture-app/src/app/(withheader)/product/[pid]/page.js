@@ -1,11 +1,15 @@
 import SingleProduct from '@/app/components/product-component/SingleProduct';
 import React from 'react'
-import { getProducts } from '../../api-services/product.api';
+import { getProducts } from '../../api-services/home.api';
+import { getProductDetails } from '../../api-services/product.api';
 
 
-export default async function ProductDetails() {
+export default async function ProductDetails(req) {
   
-  let data = await getProducts();
+  let data = null
+  let {pid}= await req.params
+ 
+  let pdata=getProductDetails(pid)
   
   return (
     <>   

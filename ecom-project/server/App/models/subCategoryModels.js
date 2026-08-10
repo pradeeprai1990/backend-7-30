@@ -12,7 +12,8 @@ let subCategorySchema=mongoose.Schema(
             ref:"category"
         },
        image:String, ///Image name ->string
-        order:{
+    slug:String,
+       order:{
             type:Number,
             required:[true,"Please Fill subCategory Order"],  
         },

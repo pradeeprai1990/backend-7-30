@@ -57,8 +57,10 @@ let productSchema = mongoose.Schema({
   backImage: String, ///Image name ->string,
   gallery: [],
   description: String,
+  slug:String,
   status: {
     type: Boolean,
+
   },
   date: {
     type: Date,

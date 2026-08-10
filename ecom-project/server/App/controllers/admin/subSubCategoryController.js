@@ -1,3 +1,4 @@
+const { createSlug } = require("../../config/helper");
 const categoryModel = require("../../models/categoryModels");
 const subCategoryModel = require("../../models/subCategoryModels");
 const subSubCategoryModel = require("../../models/subSubCategoryModel");
@@ -44,6 +45,8 @@ let categorySubSubController = {
       }
     }
     try {
+         insertObj["slug"]=createSlug(insertObj.name)
+      
       let checkSubsubSameCategory = await subSubCategoryModel.findOne({ name });
       if (checkSubsubSameCategory) {
         res.status(200).json({

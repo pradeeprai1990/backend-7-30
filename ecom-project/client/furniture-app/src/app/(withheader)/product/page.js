@@ -2,7 +2,7 @@ import ProductsList from '@/app/components/product-component/ProductsList'
 import Link from 'next/link'
 import React from 'react'
 import { MdOutlineKeyboardArrowRight } from 'react-icons/md'
-import { getProducts } from '../api-services/product.api'
+import { getProducts } from '../api-services/home.api'
 import { ToastContainer, toast } from 'react-toastify';
 
 export default async function Product() {

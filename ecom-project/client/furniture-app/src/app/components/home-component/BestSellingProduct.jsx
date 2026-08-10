@@ -11,8 +11,8 @@ import Link from "next/link";
 import ProductCard from "../product-component/ProductCard";
 
 export default function BestSellingProduct({data}) {
-    let [product, setProduct] = useState(data)   
-     
+    let [product, setProduct] = useState(data.data)   
+     let [path, setPath] = useState(data.path)   
   return (
     <>
       <div className="w-full max-w-[1140px] mx-auto px-2 py-10">
@@ -61,7 +61,7 @@ export default function BestSellingProduct({data}) {
                 product.map((obj, index)=>{
                   return(
                    <SwiperSlide key={obj.id}>
-                        <ProductCard key={index} productData={obj}/>
+                        <ProductCard key={index} path={path} productData={obj}/>
                    </SwiperSlide>
                     )
                 })

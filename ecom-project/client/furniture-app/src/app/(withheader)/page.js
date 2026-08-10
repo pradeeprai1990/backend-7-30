@@ -7,12 +7,14 @@ import { GoClock } from "react-icons/go";
 import CustomerFeedback from "../components/home-component/CustomerFeedback";
 import Collections from "../components/home-component/Collections";
 import BestSellingProduct from "../components/home-component/BestSellingProduct";
-import { getProducts } from "./api-services/product.api";
+import { getProducts } from "./api-services/home.api";
 import ProductFeaturedTabs from "../components/home-component/ProductFeaturedTabs";
 
 export default async function Home() {
 
-  let data = await getProducts();//server side render
+  let data = await getProducts();//server side render Object
+
+  //Object
   return (
     <>
       {/* Home Slider */}
@@ -27,7 +29,7 @@ export default async function Home() {
 
       {/* Product Featured tab section */}
       <section>
-        <ProductFeaturedTabs data={data}/>
+        <ProductFeaturedTabs data={[]}/>
       </section>
 
       {/* Shopping banner */}

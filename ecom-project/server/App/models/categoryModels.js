@@ -9,6 +9,7 @@ let categorySchema=mongoose.Schema(
             maxLength:[100,"category Name Must Be Atmost 100 Character"]
         },
        image:String, ///Image name ->string
+       slug:String,
         order:{
             type:Number,
             required:[true,"Please Fill category Order"],  

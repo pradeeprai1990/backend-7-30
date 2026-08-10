@@ -1,3 +1,4 @@
+const { createSlug } = require("../../config/helper");
 const categoryModel = require("../../models/categoryModels");
 
 let categoryController = {
@@ -13,6 +14,8 @@ let categoryController = {
       }
     }
     try {
+         insertObj["slug"]=createSlug(insertObj.name)
+
       let checkSameCategory = await categoryModel.findOne({ name });
       if (checkSameCategory) {
         res.status(200).json({

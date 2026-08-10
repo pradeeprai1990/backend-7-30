@@ -9,13 +9,13 @@ import 'sweetalert2/src/sweetalert2.scss'
 import { addToWishlist, deleteWishlist } from '@/redux/wishlistSlice';
 
 
-export default function ProductCard({productData}){
+export default function ProductCard({productData,path}){
   
-  let {name, thumbnail, sale_price, original_price, category_name, quantity, stock, slug, id} = productData;
+  let {name,_id, image, salePrice, price, parent, quantity, stock, slug, id} = productData;
   let dispatch = useDispatch();
   let cart = useSelector((myStore)=>myStore.cartStore.cart)
   let wishlist = useSelector((myStores)=>myStores.wishlistStore.wishlist)
-  
+  let token=useSelector((allStore)=>allStore.userStore.token)
   console.log(wishlist)
 
   let checkItemInCart = cart.find((obj) => obj.id == id)
@@ -23,15 +23,31 @@ export default function ProductCard({productData}){
 
   let addtoCartItem = ()=>{
     let cartObj ={
-      name,
-      sale_price,
-      original_price,
-      image: thumbnail,
-      quantity,
-      id
+      productName:name,
+      productPrice:salePrice,
+      productId:_id,
+      productImage: path+image,
+      qty:1,
+      productCategory:parent.name
+     
     }
-    dispatch(addToCart({cartObj}))
-    toast.success("Item Added in Cart")
+    console.log(token);
+    
+    if(token!=""){
+      //Add To Cart
+       console.log("Login Please Login");
+        console.log(cartObj);
+    }
+    else{
+    
+      console.log("Please Login");
+      
+     
+    }
+  
+    
+    // dispatch(addToCart({cartObj}))
+    
   }
   
   let addToWishlistItem =()=>{
@@ -96,7 +112,8 @@ export default function ProductCard({productData}){
               <div className={"relative rounded-t-lg w-full bg-white text-ellipsis	overflow-hidden"}>
                 <Link href={`/product/${slug}`} className="bg-no-repeat bg-cover inline-block my-0 mx-auto text-center ">
                   <img
-                    src={thumbnail}
+                  className='w-full h-[250px] object-cover'
+                    src={path+image}
                     alt=""
                   />
                 </Link>
@@ -104,7 +121,7 @@ export default function ProductCard({productData}){
             </div>
             <div className="relative p-2 box-border overflow-hidden grow text-center">
               <div className="w-full text-center text-xs leading-6 mx-0 my-1 text-gray-600">
-                {category_name}
+                {parent.name}
               </div>
               <div className="text-gray-800 max-h-[38px] text-sm font-semibold leading-5 overflow-hidden whitespace-normal break-words line-clamp-1 mb-4">
                 <Link href={`/product/${slug}`}>
@@ -115,8 +132,8 @@ export default function ProductCard({productData}){
               </div>
               <div>
                 <div className="flex justify-center items-center w-full text-sm px-2 py-2 mb-2">
-                  <span className='line-through text-gray-500 pr-2'>Rs. {sale_price}</span>
-                  <span className='font-semibold text-orange-dim text-base'>Rs. {original_price}</span>
+                  <span className='line-through text-gray-500 pr-2'>Rs. {salePrice}</span>
+                  <span className='font-semibold text-orange-dim text-base'>Rs. {price}</span>
                 </div>
               </div>
               
