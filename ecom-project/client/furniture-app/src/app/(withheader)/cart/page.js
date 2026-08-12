@@ -12,7 +12,7 @@ export default function CartPage() {
    let dispatch = useDispatch();
    let cart = useSelector((myStore)=>myStore.cartStore.cart)   
 
-   let total = cart.reduce((acc, obj)=> acc += obj.quantity * obj.original_price,0)
+   let total = cart.reduce((acc, obj)=> acc += obj.qty * obj.productPrice,0)
 
   return (
     <div className="min-h-screen px-4 py-8 sm:px-6 lg:px-8">
@@ -49,7 +49,7 @@ export default function CartPage() {
             <table className="w-full border-collapse bg-white shadow rounded">
               <thead className="bg-gray-100 border-b-3 border-orange-dim ">
                 <tr>
-                  <th className="p-4">Image</th>
+                  <th className="p-4">productImage</th>
                   <th className="p-4">Product</th>
                   <th className="p-4">Price</th>
                   <th className="p-4">Quantity</th>
@@ -136,54 +136,29 @@ export default function CartPage() {
 }
 
 function CardData({item}){
-  let {id, image, name, original_price, quantity}= item;
+  let {_id, productImage, productName, productPrice, qty}= item;
   let dispatch = useDispatch(); 
   let removeCart = () =>{
-      Swal.fire({
-        title: "Are you sure to delete?",
-        text: "You won't be able to revert this!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes, delete it!"
-      }).then((result) => {
-        if (result.isConfirmed) 
-          dispatch(deleteCart({id}))
-          Swal.fire({
-          title: "Deleted!",
-          text: "Your Item remove from cart.",
-          icon: "success"
-        });
-      });  
+    
     }
 
 
     let checkQty= (type)=>{
-      let finalQty = quantity
-      if(type == "+"){
-        finalQty = quantity + 1
-      }
-      else{
-        if(quantity > 1){
-          finalQty = quantity - 1
-        }    
-      }
-      dispatch(changeQty({id, finalQty}));
+      
       
     }
   return(
-    <tr key={id} className="text-center border-gray-100">
+    <tr  className="text-center border-gray-100">
       <td className="border border-gray-100 p-2">
         <img
-          src={image}
+          src={productImage}
           className="w-24 h-24 mx-auto rounded object-cover"
         />
       </td>
 
-      <td className="border border-gray-100 p-2 font-semibold">{name}</td>
+      <td className="border border-gray-100 p-2 font-semibold">{productName}</td>
 
-      <td className="border border-gray-100 p-2">Rs. {original_price}</td>
+      <td className="border border-gray-100 p-2">Rs. {productPrice}</td>
 
       <td className="border border-gray-100 p-2">
           <div className="flex items-center justify-center gap-2 rounded-full border border-[#ebdfd1] p-1">
@@ -195,7 +170,7 @@ function CardData({item}){
                   <MdRemove />
               </button>
               <span className="min-w-6 text-center text-sm font-semibold">
-                  {quantity}
+                  {qty}
               </span>
               <button
                   type="button"
@@ -208,12 +183,12 @@ function CardData({item}){
       </td>
 
       <td className="border border-gray-100 p-2 font-bold">
-        Rs. {original_price * quantity}
+        Rs. {productPrice * qty}
       </td>
 
       <td className="border border-gray-100 p-2">
         <button
-          key={id}
+       
           onClick={removeCart}
           className="px-4 py-2 rounded"
         >

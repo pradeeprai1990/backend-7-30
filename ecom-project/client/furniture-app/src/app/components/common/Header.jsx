@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { IoIosSearch } from "react-icons/io";
 import { FaHeart, FaChevronDown } from "react-icons/fa";
@@ -7,7 +7,7 @@ import { IoMdCart } from "react-icons/io";
 import { FaAngleDown } from "react-icons/fa6";
 import { IoCloseOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteCart } from "@/redux/cartSlice";
+import { deleteCart, fetchCartbyId } from "@/redux/cartSlice";
 import Swal from "sweetalert2";
 import "sweetalert2/src/sweetalert2.scss";
 import { logout } from "@/redux/userSlice";
@@ -92,7 +92,7 @@ const menuItems = [
 
 export default function Header() {
 
-
+  // let total=0
   const [activeMenu, setActiveMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
@@ -100,13 +100,22 @@ export default function Header() {
    
   let dispatch = useDispatch();
   let cart = useSelector((myStore) => myStore.cartStore.cart);
+
+  // console.log(cart,"Hello");
+  
   let total = cart.reduce(
-    (acc, obj) => (acc += obj.quantity * obj.original_price),
+    (acc, obj) => (acc += obj.qty * obj.productPrice),
     0,
   );
 
   let token = useSelector((myStore) => myStore.userStore.token);
   console.log(token);
+
+  useEffect(()=>{
+    if(token!=""){
+      dispatch(fetchCartbyId())
+    }
+  },[token])
 
   let handleLogout = () => {
     dispatch(logout());
@@ -374,52 +383,52 @@ export default function Header() {
 }
 
 function CartData({ item }) {
-  let { id, image, name, original_price, quantity, slug } = item;
-  let dispatch = useDispatch();
-  let removeCart = () => {
-    Swal.fire({
-      title: "Are you sure to delete?",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
-    }).then((result) => {
-      if (result.isConfirmed) dispatch(deleteCart({ id }));
-      Swal.fire({
-        title: "Deleted!",
-        text: "Your Item remove from cart.",
-        icon: "success",
-      });
-    });
-  };
+  let { productId, productImage, productName, productPrice, qty, productCategory } = item;
+  // let dispatch = useDispatch();
+  // let removeCart = () => {
+  //   Swal.fire({
+  //     title: "Are you sure to delete?",
+  //     text: "You won't be able to revert this!",
+  //     icon: "warning",
+  //     showCancelButton: true,
+  //     confirmButtonColor: "#3085d6",
+  //     cancelButtonColor: "#d33",
+  //     confirmButtonText: "Yes, delete it!",
+  //   }).then((result) => {
+  //     if (result.isConfirmed) dispatch(deleteCart({ id }));
+  //     Swal.fire({
+  //       title: "Deleted!",
+  //       text: "Your Item remove from cart.",
+  //       icon: "success",
+  //     });
+  //   });
+  // };
 
   return (
     <div className="relative grid grid-cols-[30%_auto] gap-4 border-b-1 border-gray-100 py-3">
-      <Link href={`http://localhost:3000/product/${slug}`}>
-        <img src={image} alt="" />
+      <Link href={''}>
+        <img src={productImage} alt="" />
       </Link>
       <div>
         <div>
           <Link
-            href={`http://localhost:3000/product/${slug}`}
+         href={''}
             className="font-playfair text-sm text-gray-700"
           >
-            {name}
+            {productName}
           </Link>
         </div>
         <div>
           <span className="font-rubik text-sm text-gray-700 mb-2">
-            Qty: {quantity}
+            Qty: {qty}
           </span>
         </div>
         <div className="flex gap-2">
           <span className="font-rubik text-sm font-semibold text-orange-dim">
-            Rs. {original_price}
+            Rs. {productPrice}
           </span>
         </div>
-        <div className="absolute right-0 top-4" onClick={removeCart}>
+        <div className="absolute right-0 top-4" >
           <IoCloseOutline />
         </div>
       </div>

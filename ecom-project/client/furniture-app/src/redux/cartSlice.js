@@ -1,51 +1,44 @@
-"use client"
-import { createSlice } from "@reduxjs/toolkit";
 
-const getInitialCart = () => {
-  if (typeof window === "undefined") return [];
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axios from "axios";
+import Cookies from 'js-cookie'
+let apiBaseUrl = process.env.NEXT_PUBLIC_APIBASEURL;
 
+
+export const fetchCartbyId = createAsyncThunk("cart/fetchCartbyIdStatus", async () => {
   try {
-    const storedCart = window.localStorage.getItem("Cart");
-    return storedCart ? JSON.parse(storedCart) : [];
-  } catch (error) {
-    console.error("Failed to load cart from localStorage:", error);
+    let token = Cookies.get("token");
+
+
+    
+
+    return await axios
+      .get(`${apiBaseUrl}cart/view-cart`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => res.data)
+      .then((finalRes) => finalRes.data);
+  } catch (err) {
     return [];
   }
-};
+});
+//Token
+//API
 
 const mycart = createSlice({
   name: "cart",
   initialState: {
-    cart: getInitialCart(),
+    cart: [],
   },
-  reducers: {
-    addToCart: (state, reqData) => {
-      const { cartObj } = reqData.payload;
-      state.cart = [cartObj, ...state.cart];
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("Cart", JSON.stringify(state.cart));
-      }
-    },
-    deleteCart: (state, reqData) => {
-      const { id } = reqData.payload;
-      state.cart = state.cart.filter((obj) => obj.id !== id);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("Cart", JSON.stringify(state.cart));
-      }
-    },
-    changeQty: (state, reqData) => {
-      const { id, finalQty } = reqData.payload;
-      state.cart = state.cart.map((obj) => {
-        if (obj.id === id) {
-          return { ...obj, quantity: finalQty };
-        }
-        return obj;
-      });
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("Cart", JSON.stringify(state.cart));
-      }
-    },
-  },
+  extraReducers:(builder)=>{
+    builder.addCase(fetchCartbyId.fulfilled, (state, action) => {
+      // Add user to the state array
+      //action.payload  createAsyncThunk  API Data
+       state.cart=action.payload
+    })
+  }
 });
 
 export const { addToCart, deleteCart, changeQty } = mycart.actions;
