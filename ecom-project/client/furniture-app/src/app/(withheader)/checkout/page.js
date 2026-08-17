@@ -1,19 +1,125 @@
-"use client"
-import Link from 'next/link'
+"use client";
+import { fetchCartbyId } from "@/redux/cartSlice";
+import axios from "axios";
+import iziToast from "izitoast";
+import Link from "next/link";
+import { useRazorpay, RazorpayOrderOptions } from "react-razorpay";
 import {
   MdAdd,
   MdDeleteOutline,
   MdOutlineKeyboardArrowRight,
   MdRemove,
 } from "react-icons/md";
-import { useDispatch, useSelector } from 'react-redux';
-
+import { useDispatch, useSelector } from "react-redux";
+let apiBaseUrl = process.env.NEXT_PUBLIC_APIBASEURL;
 export default function CheckoutPage() {
-  
-  let cart = useSelector((myStore)=>myStore.cartStore.cart)
+  const { error, isLoading, Razorpay } = useRazorpay();
 
-  let total = cart.reduce((acc,obj)=> acc += obj.quantity *  obj.original_price, 0)
-  let shipping = 150
+  let cart = useSelector((myStore) => myStore.cartStore.cart);
+  let token = useSelector((allStore) => allStore.userStore.token);
+  let total = cart.reduce((acc, obj) => (acc += obj.qty * obj.productPrice), 0);
+  let shipping = 150;
+
+  let dispatch = useDispatch();
+
+  const handleCheckoutSubmit = (event) => {
+    event.preventDefault();
+    let shippingAddress = {
+      fullName: event.target.fullName.value,
+      mobileNumber: event.target.mobileNumber.value,
+      billingName: event.target.billingName.value,
+      billingEmail: event.target.billingEmail.value,
+      billingMobileNumber: event.target.billingMobileNumber.value,
+      billingAddress: event.target.billingAddress.value,
+      country: event.target.country.value,
+      state: event.target.state.value,
+      city: event.target.city.value,
+      pincode: event.target.pincode.value,
+    };
+    let paymentMethod = event.target.payment.value;
+    console.log(cart);
+    let items = cart.map((obj) => {
+      return {
+        name: obj.productName,
+        price: obj.productPrice,
+        qty: obj.qty,
+        image: obj.productImage,
+      };
+    });
+
+    let orderObj = {
+      shippingAddress,
+      items,
+      paymentMethod,
+      totalAmount: total,
+    };
+
+    axios
+      .post(`${apiBaseUrl}order/save-order`, orderObj, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => res.data)
+      .then((finalRes) => {
+        if (paymentMethod == "cod") {
+          if (finalRes.status) {
+            iziToast.success({
+              title: "success",
+              message: finalRes.msg,
+            });
+            dispatch(fetchCartbyId());
+            event.target.reset();
+            //Thank You page
+          }
+        } else {
+          if (finalRes.status) {
+            const options = {
+              key: "rzp_test_TNzuAyLM84t1V0",
+              amount: finalRes.razorPayRes.amount_due, // Amount in paise
+              currency: "INR",
+              name: "WsCubeTech",
+              description: "Test Transaction form WsCubeTech",
+              order_id: finalRes.razorPayRes.id, // Generate order_id on server
+              handler: (response) => {
+                //After
+                console.log(response);
+                axios
+                  .post(`${apiBaseUrl}order/verify-order`, response, {
+                    headers: {
+                      Authorization: `Bearer ${token}`,
+                    },
+                  })
+                  .then((res) => res.data)
+                  .then((finalRes) => {
+                    if (finalRes.status) {
+                      event.target.reset();
+                      dispatch(fetchCartbyId());
+                      iziToast.success({
+                        title: "success",
+                        message: finalRes.message,
+                      });
+                    }
+                  });
+              },
+              prefill: {
+                name: event.target.fullName.value,
+                email: event.target.billingEmail.value,
+                contact: event.target.billingMobileNumber.value,
+              },
+              theme: {
+                color: "#F37254",
+              },
+            };
+
+            const razorpayInstance = new Razorpay(options);
+            razorpayInstance.open(); //Payement gatwey popup
+          }
+        }
+      });
+
+    console.log(orderObj);
+  };
 
   return (
     <div className="min-h-screen bg-white px-4 py-8 sm:px-6 lg:px-8">
@@ -36,86 +142,181 @@ export default function CheckoutPage() {
           </nav>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] mt-8">
+        <form
+          onSubmit={handleCheckoutSubmit}
+          className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] mt-8"
+        >
           <div className="space-y-6">
             <div className="rounded-sm border border-[#ebdfd1] bg-white p-6 shadow-sm">
-              <h2 className="font-playfair text-2xl font-semibold text-dark-gray">Billing & shipping address</h2>
+              <h2 className="font-playfair text-2xl font-semibold text-dark-gray">
+                Billing & shipping address
+              </h2>
 
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Full name</label>
-                  <input type='text' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Full Name" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Full name
+                  </label>
+                  <input
+                    type="text"
+                    name="fullName"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Full Name"
+                  />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Mobile number</label>
-                  <input type='tel' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Mobile Number" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Mobile number
+                  </label>
+                  <input
+                    type="tel"
+                    name="mobileNumber"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Mobile Number"
+                  />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Billing name</label>
-                  <input type='text' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Billing Name" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Billing name
+                  </label>
+                  <input
+                    type="text"
+                    name="billingName"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Billing Name"
+                  />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Billing Email</label>
-                  <input type='email' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Billing Email" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Billing Email
+                  </label>
+                  <input
+                    type="email"
+                    name="billingEmail"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Billing Email"
+                  />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Billing Mobile Number</label>
-                  <input type='tel' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Mobile Number" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Billing Mobile Number
+                  </label>
+                  <input
+                    type="tel"
+                    name="billingMobileNumber"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Mobile Number"
+                  />
                 </div>
-                
+
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Billing Address</label>
-                  <input type='text' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Billing Address" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Billing Address
+                  </label>
+                  <input
+                    type="text"
+                    name="billingAddress"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Billing Address"
+                  />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Country</label>
-                  <input type='text' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Billing Country" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Country
+                  </label>
+                  <input
+                    type="text"
+                    name="country"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Billing Country"
+                  />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">State</label>
-                  <input type='text' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Billing   State" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    State
+                  </label>
+                  <input
+                    type="text"
+                    name="state"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Billing   State"
+                  />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">City</label>
-                  <input type='text' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter City" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    name="city"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter City"
+                  />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-dark-gray">Pincode</label>
-                  <input type='text' className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim" placeholder="Enter Pincode" />
+                  <label className="mb-2 block text-sm font-medium text-dark-gray">
+                    Pincode
+                  </label>
+                  <input
+                    type="text"
+                    name="pincode"
+                    className="w-full rounded-sm border border-gray-200 px-4 py-3 text-sm outline-none focus:border-orange-dim"
+                    placeholder="Enter Pincode"
+                  />
                 </div>
               </div>
             </div>
 
             <div className="rounded-sm border border-[#ebdfd1] bg-white p-6 shadow-sm">
-              <h2 className="font-playfair text-2xl font-semibold text-[#1f1f1f]">Payment method</h2>
+              <h2 className="font-playfair text-2xl font-semibold text-[#1f1f1f]">
+                Payment method
+              </h2>
               <div className="mt-5 space-y-3">
                 <label className="flex items-center gap-3 rounded-sm border border-[#e5d8ca] p-3 text-sm text-[#1f1f1f]">
-                  <input type="radio" name="payment" defaultChecked className="h-4 w-4 accent-orange-dim" />
+                  <input
+                    type="radio"
+                    name="payment"
+                    defaultChecked
+                    value="cod"
+                    className="h-4 w-4 accent-orange-dim"
+                  />
                   Cash on delivery
                 </label>
                 <label className="flex items-center gap-3 rounded-sm border border-[#e5d8ca] p-3 text-sm text-[#1f1f1f]">
-                  <input type="radio" name="payment" className="h-4 w-4 accent-orange-dim" />
-                  Credit / Debit card
+                  <input
+                    type="radio"
+                    name="payment"
+                    value="online"
+                    className="h-4 w-4 accent-orange-dim"
+                  />
+                  Online
                 </label>
               </div>
             </div>
           </div>
 
           <div className="rounded-sm border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="font-playfair text-2xl font-semibold text-dark-gray">Order summary</h2>
+            <h2 className="font-playfair text-2xl font-semibold text-dark-gray">
+              Order summary
+            </h2>
             <div className="mt-5 space-y-3">
               {cart.map((item) => (
-                <div key={item.id} className="flex items-center justify-between text-sm text-dark-gray">
-                  <span>{item.name} × {item.quantity}</span>
-                  <span>₹{item.original_price * item.quantity}</span>
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between text-sm text-dark-gray"
+                >
+                  <span>
+                    {item.productName} × {item.qty}
+                  </span>
+                  <span>₹{item.productPrice * item.qty}</span>
                 </div>
               ))}
             </div>
@@ -131,20 +332,26 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between border-t border-[#f0e2d4] pt-3 text-base font-semibold text-[#1f1f1f]">
                 <span>Total</span>
-                <span>Rs. {total+shipping}</span>
+                <span>Rs. {total + shipping}</span>
               </div>
             </div>
 
-            <button className="mt-6 w-full rounded-2xl bg-orange-dim px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#a9724d]">
+            <button
+              type="submit"
+              className="mt-6 w-full rounded-2xl bg-orange-dim px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#a9724d]"
+            >
               Place order
             </button>
 
-            <Link href={"/cart"} className="mt-4 block text-center text-sm font-medium text-orange-dim hover:text-[#a9724d]">
+            <Link
+              href={"/cart"}
+              className="mt-4 block text-center text-sm font-medium text-orange-dim hover:text-[#a9724d]"
+            >
               Back to cart
             </Link>
           </div>
-        </div>
+        </form>
       </div>
     </div>
-  )
+  );
 }
